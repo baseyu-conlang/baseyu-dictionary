@@ -1,28 +1,31 @@
 <?php
+declare(strict_types=1);
 namespace WorldlangDict;
+
+$rand = $tags[$tag][array_rand($tags[$tag])];
 ?>
 <!doctype html>
 <html class="no-js" lang="<?= $request->lang; ?>">
-<? require_once($config->templatePath ."partials/html-head.php"); ?>
+<?php require_once($config->templatePath ."partials/html-head.php"); ?>
 <body>
 
-
-<? require_once($config->templatePath . "partials/page-header.php"); ?>
+<?php require_once($config->templatePath . "partials/page-header.php"); ?>
 
 <main class="tags">
 
-<? $exists = isset($defs[$tag]); ?>
-<? if ($exists) : ?>
-  <h1><?= $config->getTrans('single tag view') ?>: <?= $defs[$tag]['term']; ?></h1>
+  <h1><?= $config->getTrans('single tag view') ?>: <?= isset($defs[$tag]) ? $defs[$tag]['term'] : $tag; ?></h1>
+  
   <p>
-    <em>(<a href="<?=$config->grammar_url;?>"><?= $defs[$tag]['class'];?></a>)</em>&nbsp;
-    <?= $defs[$tag]['translation'] ?>
+    <a class="button" href=""><?= $config->getTrans('tags random word') ?></a><br/>
+    <a href="<?= WorldlangDictUtils::makeUri(
+                config:$config, request:$request,
+                controller:'word', arg:urlencode($rand)
+            ); ?>" class="term"><?= $defs[$rand]['term'] ?></a>
+    (<a href="<?=$config->grammar_url;?>" class="wordClass"><?= $defs[$rand]['class'];?></a>)&nbsp;
+    <?= $defs[$rand]['translation'] ?>
   </p>
-  <? else : ?>
-    <h1><?= $config->getTrans('single tag view') ?>: <?= $tag; ?></h1>
-  <? endif; ?>
-  <hr/>
-  <? if (!empty($tags[$tag])): ?>
+  
+  <?php if (!empty($tags[$tag])): ?>
 
     <dl>
     <?php
@@ -42,13 +45,13 @@ namespace WorldlangDict;
         <?=$defs[$slug]['translation'];?>
         </dd>
       </div>
-    <? endforeach; ?>
+    <?php endforeach; ?>
     </dl>
-  <? endif; ?>
+  <?php endif; ?>
 
 </main>
 
-<? require_once($config->templatePath . "partials/page-footer.php"); ?>
+<?php require_once($config->templatePath . "partials/page-footer.php"); ?>
 
 </body>
 

@@ -1,8 +1,6 @@
 <?php
 namespace WorldlangDict;
 
-use Error;
-
 // Create page description metadata
 $trans = [];
 if (isset($entry['trans'][$config->lang])) {
@@ -15,85 +13,47 @@ if (isset($entry['trans'][$config->lang])) {
 $trans = implode("; ", $trans);
 
 $page->description = $entry['term'] . ': ' . htmlspecialchars($trans);
+
+
+
 ?>
 <!doctype html>
 <html class="no-js" lang="<?= $request->lang; ?>">
-<? require_once($config->templatePath . "partials/html-head.php"); ?>
+<?php require_once($config->templatePath . "partials/html-head.php"); ?>
 <body>
+<?php
 
-<? require_once($config->templatePath . "partials/page-header.php"); ?>
 
+require_once($config->templatePath . "partials/page-header.php");
+
+
+?>
 <main class="entry">
-
-
     <header>
         <h1><?=$entry['term']?></h1>
-<? if (!empty($entry['word class'])): ?>
+<?php if (!empty($entry['word class'])): ?>
         <div class="wordClass">(<a href="<?=$config->grammar_url;?>"><?=$entry['word class']?></a>)</div>
-<? endif; ?>
-        &nbsp; <a href="<?=$entry['ipa link']?>"><span class="fa fa-volume-up"></span></a>
+<?php endif; ?>
+        &nbsp; <a href="https://ipa-reader.com/?voice=Ewa&text=<?=$entry['ipa']?>"><span class="fa fa-volume-up"></span></a>
     </header>
+    <div class="col1">
+<?php
 
 
-<?
-/**
- * Translation
- */
+
+//region Translation
 require_once('views/entry_view_translations.php');
+//endregion
 
 
-/**
- * Examples
- */
 
+//region Examples
 require_once('views/entry_view_examples.php');
-
-
-/**
- * Synonyms
- */
-if (!empty($entry['synonyms'])):
-    $trans =  (count($entry['synonyms']) == 1) ? 'synonym sentence' : 'synonyms sentence';
-    ?>
-    <section>
-        <h2><?=sprintf($config->getTrans($trans), "");?></h2>
-        <?
-        foreach ($entry['synonyms'] as $cur) :
-            ?><a href="<?=WorldlangDictUtils::makeUri(
-                controller:'word', arg:$cur,
-                config:$config, request: $request
-            );?>" class="hl encap" lang="<?=WL_CODE_FULL;?>"><?=$cur;?></a> <?
-        endforeach; ?>
-    </section>
-<? endif; ?>
+//endregion
 
 
 
-<?
-/**
- * Antonyms
- */
-if (!empty($entry['antonyms'])):
-    $trans =  (count($entry['antonyms']) == 1) ? 'antonym sentence' : 'antonyms sentence';
-    ?>
-    <section>
-        <h2><?=sprintf($config->getTrans($trans), "");?></h2>
-        <?
-        foreach ($entry['antonyms'] as $cur) :
-            ?><a href="<?=WorldlangDictUtils::makeUri(
-                controller:'word', arg:$cur,
-                config:$config, request: $request
-            );?>" class="hl encap" lang="<?=WL_CODE_FULL;?>"><?=$cur;?></a> <?
-        endforeach; ?>
-    </section>
-<? endif; ?>
-
-
-
-<?
-/**
- * Tags
- */
+//region Vocabulary Tags
 if (!empty($entry['tags'])):
     foreach ($entry['tags'] as $i=>$tag) {
         $entry['tags'][$i] = WorldlangDictUtils::makeLink(
@@ -106,89 +66,125 @@ if (!empty($entry['tags'])):
     <h2><?=sprintf($config->getTrans('tags links'), ""); ?></h2>
     <?= implode(', ', $entry['tags']); ?>
 </section>
-<? endif; ?>
+<?php endif;
+//endregion
 
 
 
-
-
-<?
-/**
- * Etymology
- */
-require_once('views/entry_view_etymology.php');
-?>
-
-
-
-<?
-/**
- * Natlang similar words
- */
-if (isset($entry['etymology']['natlang similar'])): ?>
-<section class="natlang_similar">
-    <h2><?= $config->getTrans('entry natlang similar header'); ?>:</h2>
-    <?
-    $list = &$entry['etymology']['natlang similar'];
-    include($config->templatePath . "partials/entry_language_list.php");
+//region Synonyms
+if (!empty($entry['synonyms'])):
+    $trans =  (count($entry['synonyms']) == 1) ? 'synonym sentence' : 'synonyms sentence';
     ?>
-</section>
-<? endif; ?>
+    <section>
+        <h2><?=sprintf($config->getTrans($trans), "");?></h2>
+        <?php
+        foreach ($entry['synonyms'] as $cur) :
+            ?><a href="<?=WorldlangDictUtils::makeUri(
+                controller:'word', arg:$cur,
+                config:$config, request: $request
+            );?>" class="hl encap" lang="<?=WL_CODE_FULL;?>"><?=$cur;?></a> <?php
+        endforeach; ?>
+    </section>
+<?php endif;
+//endregion
 
 
-<?
-/**
- * Derived Words
- */
 
+//region Antonyms
+if (!empty($entry['antonyms'])):
+    $trans =  (count($entry['antonyms']) == 1) ? 'antonym sentence' : 'antonyms sentence';
+    ?>
+    <section>
+        <h2><?=sprintf($config->getTrans($trans), "");?></h2>
+        <?php
+        foreach ($entry['antonyms'] as $cur) :
+            ?><a href="<?=WorldlangDictUtils::makeUri(
+                controller:'word', arg:$cur,
+                config:$config, request: $request
+            );?>" class="hl encap" lang="<?=WL_CODE_FULL;?>"><?=$cur;?></a> <?php
+        endforeach; ?>
+    </section>
+<?php endif;
+//endregion
+
+
+
+//region Derived Words
 if (array_key_exists('derived terms', $entry)): ?>
 <section class="derived_words">
     <details>
-        <summary class="hide">
+        <summary>
             <h2><?=sprintf($config->getTrans('derived word list'), '');?></h2>
-            <?
+            <span class="expand_icon">[+]</span>
+            <span class="collapse_icon">[-]</span>
+
+            <?php
             foreach($entry['derived terms'] as $slug=>$data) :
-                if (!isset($data['term'])) {
-                    // Debugging for undefined key `term` on $data, using ?? $slug on lines below which may be temp fix.
-                    error_log("Index 'term' does not exist on data for derived term '{$slug}' in `entry_view.php`. Serialized data: ".serialize($entry)."\n");
+                if (!isset($data['text'])) {
+                    // Debugging for undefined key `text` on $data, using ?? $slug on lines below which may be temp fix.
+                    error_log("Index 'text' does not exist on data for `{$entry[$slug]}`'s derived term '{$slug}' in `entry_view.php`. Serialized data: ".serialize($entry)."\n");
                 }
-                ?><a href="<?= WorldlangDictUtils::makeUri(config:$config, controller:'word', arg:$slug, request:$request); ?>" class="hl encap" lang="<?=WL_CODE_FULL;?>"><?=$data['term'] ?? $slug;?></a> <?
+                ?><a href="<?= WorldlangDictUtils::makeUri(config:$config, controller:'word', arg:$slug, request:$request); ?>" class="hl encap hide" lang="<?=WL_CODE_FULL;?>"><?=$data['text'] ?? $slug;?></a> <?php
             endforeach;
 
-            ?> <span class="hl h1">[+]</span>
+            ?>
         </summary>
-        <h2><?=sprintf($config->getTrans('derived word list'), '');?></h2>
         <dl>
-<?
+<?php
         foreach($entry['derived terms'] as $a_term=>$data) : ?>
             <div>
                 <dt><?=WorldlangDictUtils::makeLink(
                     controller:'word', arg:urlencode($a_term),
                     config:$config, request:$request,
-                    text: $data['term'] ?? $a_term
+                    text: $data['text'] ?? $a_term
                 );?></dt>
                 <dd>
-                <? if (isset($data['class'])) : ?>
+                <?php if (isset($data['class'])) : ?>
                     <em>(<a href="<?=$config->grammar_url;?>"><?=$data['class'];?></a>)</em>&nbsp;
-                <? elseif (isset($data['trans'][$request->lang])) : ?>
+                <?php endif ?>
+                <?php if (isset($data['trans'][$request->lang])) : ?>
                     <?=$data['trans'][$request->lang];?>
-                <? endif; ?>
+                <?php endif; ?>
                 </dd>
             </div>
-        <? endforeach; ?>
+        <?php endforeach; ?>
         </dl>
     </details>
 </section>
-<? endif;
+<?php endif;
+//endregion
 
 
 
+// Start of next column.
+?>
+    </div>
+    <div class="col2">
+<?php
 
 
 
-/**
- * Rhyming
- */
+//region Etymology
+require_once('views/entry_view_etymology.php');
+//endregion
+
+
+
+//region Natlang similar words
+if (isset($entry['etymology']['natlang similar'])): ?>
+<section class="natlang_similar">
+    <h2><?= $config->getTrans('entry natlang similar header'); ?>:</h2>
+    <?php
+    $list = &$entry['etymology']['natlang similar'];
+    include($config->templatePath . "partials/entry_language_list.php");
+    ?>
+</section>
+<?php endif;
+//endregion
+
+
+
+//region Rhyming
 if (array_key_exists('rhyme', $entry)): 
     if (isset($entry['rhyme exclusions'])) {
         foreach($entry['rhyme exclusions'] as $key=>$ex) {
@@ -198,52 +194,59 @@ if (array_key_exists('rhyme', $entry)):
     } else {
         $exclusions = "";
     }
-
 ?>
 <section class="rhymes">
     <details>
-        <summary class="hide">
+        <summary>
             <h2><?=sprintf($config->getTrans('entry rhymes header'), $exclusions);?></h2>:
-            <?
-            foreach(array_keys($entry['rhyme']) as $slug) :
-                ?><a href="<?= WorldlangDictUtils::makeUri(config:$config, controller:'word', arg:$slug, request:$request); ?>" class="hl encap" lang="<?=WL_CODE_FULL;?>"><?=$entry['rhyme'][$slug]['term'];?></a> <?
+            <span class="expand_icon">[+]</span>
+            <span class="collapse_icon">[-]</span>
+            <?php
+            foreach($entry['rhyme'] as $rhyme_slug=>$rhyme_data) :
+                ?><a href="<?= WorldlangDictUtils::makeUri(config:$config, controller:'word', arg:$rhyme_slug, request:$request); ?>" class="hl encap hide" lang="<?=WL_CODE_FULL;?>"><?=$entry['rhyme'][$rhyme_slug]['term'];?></a> <?php
             endforeach;
+            ?>
 
-            ?> <span class="hl ">[+]</span>
         </summary>
-        <h2><?=sprintf($config->getTrans('entry rhymes header'), $exclusions);?></h2>:
         <dl>
-<?
-        foreach($entry['rhyme'] as $a_term=>$data) : ?>
+<?php
+        foreach($entry['rhyme'] as $rhyme_slug=>$data) : ?>
             <div>
                 <dt><?=WorldlangDictUtils::makeLink(
                         config:$config, request:$request,
-                        controller:'word', arg:urlencode($a_term),
+                        controller:'word', arg:urlencode($rhyme_slug),
                         text:$data['term']
                     );?></dt>
                 <dd>
-                <? if (isset($data['word class'])) : ?>
+                <?php if (isset($data['word class'])) : ?>
                     <em>(<a href="<?=$config->grammar_url;?>"><?=$data['word class'];?></a>)</em>&nbsp;
-                <? endif; ?>
+                <?php endif; ?>
                     <?=$data[$request->lang];?> 
                 </dd>
             </div>
-        <? endforeach; ?>
+        <?php endforeach; ?>
         </dl>
     </details>
 </section>
-<? endif; ?>
+<?php endif;
+//endregion
 
 
 
+?>
+</div> <!-- close .col2 -->
+<?php
 
 
-<?
+require_once('views/entry_view_debug.php');
+
+
 /**
  * Entry footer
- */ ?>
+ */ 
+?>
 <footer>
-    <?=WorldlangDictUtils::makeLink(config:$config, controller:'word', arg:$entry['term'], request:$request,
+    <?=WorldlangDictUtils::makeLink(config:$config, controller:'word', arg:$entry['slug'], request:$request,
         text:'<span class="fa fa-link"></span> '.$config->getTrans('Word Link')) ?>
 </footer>
 
@@ -251,11 +254,9 @@ if (array_key_exists('rhyme', $entry)):
 
 
 
-<? 
-
-require_once('views/entry_view_debug.php');
-
-require_once($config->templatePath . "partials/page-footer.php"); ?>
+<?php
+require_once($config->templatePath . "partials/page-footer.php");
+?>
 
 </body>
 

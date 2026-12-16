@@ -55,7 +55,8 @@ body {
     color: var(--fg);
     display: flex;
     flex-direction: column;
-    font-family: 'Merriweather', 'Literata', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
+    font-family: 'Libre Baskerville', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
+    font-size: 1.1rem;
     font-weight: 500;
     margin: 0;
     min-height: 100vh;
@@ -73,31 +74,37 @@ main, article {
         text-decoration: none;
     }
     
-    h1, h2, h3, h4, h5, h6 {
-        font-family: inherit;
-    }
-    
     h1 {
         margin-top: 0;
         text-align: center;
+        font-size: 1.6rem;
     }
     
     h2 {
-        font-size: large;
+        font-size: 1.6rem;
     }
     
     h3 {
-        font-size: medium;
+        font-size: 1.1rem;
     }
 }
 
-dl {
-    line-height: 110%;
+input {
+    font-family: inherit;
 }
 
 dt, dd {
     margin: 0;
     display: inline;
+}
+
+.term {
+    font-weight: bold;
+}
+
+.wordClass {
+    display: inline;
+    font-style: italic;
 }
 
 .browse dd, .browse dt {
@@ -117,8 +124,23 @@ dt a {
 }
 
 .tags dl, #natlangs_language dl, #natlang_browse dl {
-    column-width: 30ch;
+    column-width: 20ch;
     column-rule: 3px solid var(--bd);
+
+    div {
+        break-inside: avoid;
+    }
+}
+
+.tags p {
+    text-align: center;
+}
+
+.button {
+    background-color: var(--h1_bg_strong);
+    color: var(--h1_fg);
+    padding: .3em;
+    display: inline-block;
 }
 
 
@@ -218,14 +240,12 @@ main input[type="submit"]:hover {
     
     h1 {
         font-weight: normal;
-        font-size: x-large;
     }
     h2 {
-        display: inline-block;
-        font-size: medium
+        font-size: 1.1rem;
     }
     h3 {
-        font-weight: normal;
+        font-weight: lighter;
     }
     
     .status {
@@ -234,23 +254,35 @@ main input[type="submit"]:hover {
         text-align: right;
     }
     
-    .wordClass {
-        display: inline;
-        font-style: italic;
-    }
-
-
-    .translation span {
-        margin-bottom: .5em;
-    }
-    
-    .examples p {
-        margin-bottom: 0;
+    .translation {
+        span {
+            margin-bottom: .5em;
+        }
+        h3 {
+            font-weight: 100;
+            font-style: italic;
+        }
     }
     
-    .examples blockquote footer {
-        color: var(--fg_medium);
+
+    .examples {
+        p {
+            margin-bottom: 0;
+        }
+    
+        details {
+            display: block;
+        }
+        
+        blockquote {
+            margin-right: 0;
+            margin-left: 1em;
+            footer {
+                color: var(--fg_medium);
+            }
+        }
     }
+
     
     .etymology h2 {
         padding-top: 3px; /* Needed to keep alignment with hl expander */
@@ -266,13 +298,17 @@ main input[type="submit"]:hover {
         display: inline;
     }
     
-    .etymology .lang_list li, .natlang_similar .lang_list li {
-        display: block;
-    }
-    
-    .etymology .lang_list span {
-        padding-top: 4px;
-        padding-bottom: 4px;
+    table.lang_list {
+        margin: 0;
+        border-collapse: collapse;
+        th, td {
+            padding: 0;
+        }
+        tr>th {
+            padding-inline: .75em;
+            text-align: right;
+            vertical-align: baseline;
+        }
     }
     
     ul {
@@ -291,9 +327,7 @@ main input[type="submit"]:hover {
         display: inline;
     }
     
-    details[open] summary.hide  {
-        display: none;
-    }
+    
     div:not(.derived) details[open] {
         display: inline;
     }
@@ -302,33 +336,88 @@ main input[type="submit"]:hover {
         display: block;
     }
     
-    details[open] h2 {
-        padding-top: 3px; /* Needed to keep alignment with hl terms */
+    
+    .expand_icon {
+        text-align: center;
     }
     
+    .expand_icon, .collapse_icon {
+        padding-block: 4px;
+        letter-spacing: -1px;
+        font-size: .85em;
+    }
+
+    details[open] {
+
+        .expand_icon {
+            display: none;
+        }    
+
+        .hide  {
+            display: none;
+        }    
+
+        h2 {
+           padding-top: 3px; /* Needed to keep alignment with hl terms */ 
+        }
+    }       
+
+    details:not([open]) .collapse_icon {
+        display: none;
+    }
+
     dl {
         margin-left: 1em;
+    }
+
+
+    
+    .col1 {
+        grid-area: col1;
+    }
+    .col2 {
+        grid-area: col2;
+    }
+    .col_debug {
+        grid-area: col_debug;
+        font-family: system-ui;
+        font-size: smaller;
+
+        strong {
+            font-weight: 600;
+            color: var(--fg_medium);
+            /* font-style: italic; */
+        }
     }
 }
 
 .entry > header {
-    background-color: var(--h2_bg_strong);
+    background-color: inherit; /* var(--h2_bg_strong); */
+    border-bottom: dotted 1px var(--h2_fg);
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
-    color: var(--h2_fg_strong);
-    padding-inline: 1em;
+    color: var(--h2_fg);
+    grid-area: header;
+    padding-inline: 5px;
 
     a:any-link {
         background-color: inherit;
-        color: var(--h2_fg_strong);
+        color: inherit;
+    }
+
+    h1 {
+        color: inherit;
+        font-weight: 900;
     }
 }
 
 .entry > footer {
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
-    background-color: var(--h1_bg_strong);
+    background-color: inherit; /* var(--h1_bg_strong); */
+    border-top: dotted 1px var(--h1_fg);
     color: var(--h1_fg_strong);
+    grid-area: footer;
     padding-inline: 5px;
     
     :any-link {
@@ -344,12 +433,6 @@ main input[type="submit"]:hover {
 
 #parse_report {
     max-width: 100ch;
-}
-
-#parse_report ol {
-    /* font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif; */
-    font-family: monospace;
-    font-size: large;
 }
 
 #parse_report li + li {
@@ -455,7 +538,7 @@ main input[type="submit"]:hover {
 }
 
 .filter .alphabet label {
-    font-size: larger;
+    font-size: 1.2rem;
     text-align: center;
 }
 
@@ -506,7 +589,7 @@ main input[type="submit"]:hover {
 
 .homonyms header {
     font-weight: bold;
-    font-size: larger;
+    font-size: 1.3rem;
     padding: 3px;
     color: var(--h1_fg);
     background-color: var(--h1_bg);
@@ -526,21 +609,24 @@ main input[type="submit"]:hover {
 /********  ------------------------------------ */
 
 form input[type="text"] {
-    display: inline-block;
-    width: 100%;
-    padding: 3px;
-    font-size: large;
     box-sizing: border-box;
+    display: inline-block;
+    font-size: 1.3rem;
     height: 2.5rem;
     margin: 0;
+    padding: 3px;
+    width: 100%;
 }
 
 form input[type="submit"], button {
+    background-color: var(--h1_bg_strong);
     border: none;
     box-sizing: border-box;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 1.3rem;
     height: 2.5rem;
     margin: 0;
-    cursor: pointer;
 }
 
 /* Tools stuff */
@@ -665,6 +751,20 @@ textarea {
         opacity: 1; /* Firefox */
         text-align: center;
     }
+
+    #maintenance_message {
+        background-color: white;
+        border: double 5px darkred;
+        margin: 1em;
+        outline: solid 2px white;
+        padding: 2px;
+        p {
+            background-color: var(--bd);
+            color: darkred;
+            margin: 0;
+            padding: 1em;
+        }
+    }
 }
 /*#endregion*/
 
@@ -769,8 +869,28 @@ textarea {
         width: 50ch;
     }
 
+    main.entry {
+        display: grid;
+        margin-inline: 1em;
+        width: auto;
+    }
+    main.entry:has(.col_debug) {
+        grid-template-columns: 1fr 1fr 20ch;
+        grid-template-areas: 
+            "header header header"
+            "col1 col2 col_debug"
+            "footer footer footer";
+    }
+    main.entry:not(:has(.col_debug)) {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas: 
+            "header header"
+            "col1 col2"
+            "footer footer";
+    }
+
     h1 {
-        font-size: x-large;
+        font-size: 1.5rem;
     }
     
     form.tool {
@@ -828,7 +948,7 @@ textarea {
     }
     
     h1 {
-        font-size: x-large;
+        font-size: 1.6rem;
     }
 
     form.tool {
@@ -853,7 +973,7 @@ textarea {
 /* Narrow Screen */
 @media (max-width: 51ch) {
     h1 {
-        font-size: x-large;
+        font-size: 1.6rem;
         margin: 0 0 1em 0;
     }
 
@@ -897,19 +1017,45 @@ textarea {
     }
 }
 
-details.debug {
+main.entry > div.col_debug > details.debug {
+    display: block;
+    font-weight: 100;
+    line-height: 100%;
     max-width: 50ch;
     margin: auto;
-
+    color: var(--bd);
+    
+    details{
+        display: block;
+    }
     .print_array {
-        background-color: #f7f6fa;
         details {
             padding-left: 0.5em;
-            background-color: #e8e4f2;
-
-            > details {                     background-color: #d9d3ea; }
-            > details > details {           background-color: #cac1e2; }
-            > details > details > details { background-color: #c3b8de; }
+            border-left: solid 3px var(--bd);
         }
+    }
+}
+
+@media (pointer: coarse), (hover: none) {
+    .examples [title] {
+        position: relative;
+        display: inline-flex;
+        justify-content: center;
+    }
+    .examples [title]:focus::after {
+        background-color: var(--h2_bg);
+        border: 1px solid var(--h2_fg_strong);
+        bottom: 4em;
+        box-sizing: border-box;
+        color: var(--fg);
+        content: attr(title);
+        display: block;
+        left: 2em;
+        min-height: 3em;
+        padding: .4em;
+        position: fixed;
+        outline: solid 2px var(--fg);
+        width: calc(100dvw - 4em);
+        z-index: 100;
     }
 }

@@ -1,14 +1,17 @@
 <?php
+
+declare(strict_types=1);
+
 namespace WorldlangDict;
 
 class Homonym
 {
 
-    public static function analyze($config, $request, &$dict)
+    public static function analyze(Request $request, array &$dict)
     {
 
         // Add the new root candidate
-        if (isset($request->options['candidate']) && !empty($request->options['candidate'])) {
+        if (!empty($request->options['candidate'])) {
             $root[] = $newRoot = $request->options['candidate'];
             $genList[$newRoot]['New:'.$newRoot]['root'] = "New:$newRoot";
         }
